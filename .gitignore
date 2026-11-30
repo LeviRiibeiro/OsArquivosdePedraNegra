@@ -1,0 +1,8 @@
+node_modules/
+dist/
+out/
+*.log
+.claude/settings.local.json
+# instaladores de pré-requisitos baixados no build
+installer/prereqs/*.msi
+installer/prereqs/*.exe

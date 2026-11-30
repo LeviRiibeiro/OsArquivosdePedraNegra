@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Os Arquivos de Pedra Negra</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="crt"></div>
+
+  <!-- botões de som: aparecem em todas as telas -->
+  <div class="sound-controls">
+    <button id="btn-music" class="icon-btn" title="Música (M)">♪</button>
+    <button id="btn-sfx" class="icon-btn" title="Efeitos sonoros (S)">🔊</button>
+    <button id="btn-help" class="icon-btn" title="Atalhos de teclado (?)">?</button>
+  </div>
+
+  <!-- ============ TELA DE TÍTULO ============ -->
+  <section id="title-screen" class="screen active">
+    <canvas id="title-canvas" class="pixel-canvas" width="192" height="108"></canvas>
+    <div class="title-box">
+      <h1>OS ARQUIVOS DE<br><span>PEDRA NEGRA</span></h1>
+      <p class="subtitle">um mistério de horror cósmico em SQL Server</p>
+      <div class="title-buttons">
+        <button id="btn-continue" class="btn btn-gold hidden">Continuar <kbd>Enter</kbd></button>
+        <button id="btn-cases" class="btn">Casos <kbd>K</kbd></button>
+        <button id="btn-new" class="btn btn-small">Novo jogo <kbd>N</kbd></button>
+      </div>
+      <p id="continue-label" class="tiny gold"></p>
+      <p class="tiny">3 casos · 26 capítulos · do SELECT às CTEs recursivas</p>
+      <p class="tiny blink-soft">clique ou aperte uma tecla para despertar o som</p>
+    </div>
+  </section>
+
+  <!-- ============ SELEÇÃO DE CASOS ============ -->
+  <section id="cases-screen" class="screen">
+    <canvas id="cases-canvas" class="pixel-canvas" width="192" height="108"></canvas>
+    <div class="cases-wrap">
+      <h1 class="cases-title">ARQUIVO DE CASOS</h1>
+      <p class="muted center">Cada caso tem o seu próprio banco de dados, e a dificuldade cresce de um para o outro. <kbd>1</kbd>-<kbd>9</kbd> abre um caso · <kbd>Esc</kbd> volta</p>
+      <div id="case-list" class="case-list"></div>
+    </div>
+  </section>
+
+  <!-- ============ PRÓLOGO (CUTSCENE) ============ -->
+  <section id="cutscene-screen" class="screen">
+    <canvas id="cut-canvas" class="pixel-canvas" width="192" height="108"></canvas>
+    <div id="cut-telegram" class="telegram hidden">
+      <div id="cut-doc-head" class="tg-head"></div>
+      <div id="cut-doc-sub" class="tg-sub"></div>
+      <pre id="cut-telegram-text"></pre>
+    </div>
+    <div id="cut-title" class="cut-title hidden">
+      <p id="cut-case" class="cut-case"></p>
+      <h1 id="cut-case-title"></h1>
+      <p id="cut-chapter"></p>
+    </div>
+    <div class="cut-box">
+      <div id="cut-text" class="cut-text"></div>
+      <div class="cut-hint"><span id="cut-progress"></span><span><kbd>Enter</kbd>/<kbd>Espaço</kbd> continuar · <kbd>Esc</kbd> pular</span></div>
+    </div>
+  </section>
+
+  <!-- ============ JOGO ============ -->
+  <section id="game-screen" class="screen">
+    <header class="topbar">
+      <button id="btn-logo" class="logo" title="Arquivo de casos (K)"></button>
+      <div id="chapter-label" class="chapter-label"></div>
+      <div class="sanity" title="Sanidade: respostas erradas cobram seu preço">
+        <span>SANIDADE</span>
+        <div class="bar"><div id="sanity-fill"></div></div>
+      </div>
+      <button id="btn-chapters" class="btn btn-small">Capítulos <kbd>C</kbd></button>
+    </header>
+
+    <main class="layout">
+      <!-- coluna da história -->
+      <div class="col col-story">
+        <canvas id="scene-canvas" class="pixel-canvas panel" width="192" height="108"></canvas>
+
+        <div class="panel story">
+          <h2 id="chapter-title"></h2>
+          <div id="story-text" class="story-text"></div>
+        </div>
+
+        <div class="panel question">
+          <div class="q-label">❖ O QUE VOCÊ PRECISA DESCOBRIR</div>
+          <p id="question-text"></p>
+          <form id="answer-form" class="answer-row">
+            <input id="answer-input" autocomplete="off" placeholder="sua conclusão... (R)">
+            <button class="btn btn-gold" type="submit">Responder</button>
+          </form>
+          <div class="q-footer">
+            <button id="btn-hint" class="link-btn" type="button">pedir uma dica (D)</button>
+            <span id="answer-feedback" class="feedback"></span>
+          </div>
+          <p id="hint-text" class="hint hidden"></p>
+        </div>
+
+        <details class="panel lesson" id="lesson" open>
+          <summary>📜 Grimório: <span id="lesson-title"></span> <kbd>G</kbd></summary>
+          <div id="lesson-text" class="lesson-text"></div>
+          <pre id="lesson-example" class="code"></pre>
+          <button id="btn-use-example" class="btn btn-small">Levar exemplo para o editor <kbd>X</kbd></button>
+        </details>
+      </div>
+
+      <!-- coluna do terminal SQL -->
+      <div class="col col-sql">
+        <div class="panel archives">
+          <div class="panel-title">🗄 ARQUIVOS DA VILA <span class="muted">(clique para ver as colunas)</span></div>
+          <div id="schema" class="schema"></div>
+        </div>
+
+        <div class="panel editor-panel">
+          <div class="panel-title">
+            ✒ CONSULTA
+            <span class="muted"><kbd>Ctrl+Enter</kbd> executa · <kbd>Alt+↑↓</kbd> histórico · <kbd>Esc</kbd> sai do editor · <kbd>?</kbd> atalhos</span>
+          </div>
+          <textarea id="editor" spellcheck="false" placeholder="SELECT * FROM Telegramas;   (E para focar aqui)"></textarea>
+          <div class="editor-actions">
+            <button id="btn-run" class="btn btn-gold">▶ Executar</button>
+            <button id="btn-clear" class="btn btn-small">Limpar <kbd>L</kbd></button>
+            <span id="run-status" class="muted"></span>
+          </div>
+        </div>
+
+        <div class="panel results-panel">
+          <div class="panel-title">📋 REGISTROS</div>
+          <div id="results" class="results"><p class="muted">Os registros consultados aparecerão aqui.</p></div>
+        </div>
+      </div>
+    </main>
+  </section>
+
+  <!-- ============ MODAIS ============ -->
+  <div id="modal-solved" class="modal hidden">
+    <div class="modal-box">
+      <h2 class="gold">✦ CASO ESCLARECIDO ✦</h2>
+      <div id="solved-epilogue" class="epilogue"></div>
+      <div class="muted small">Uma solução possível (existem outras):</div>
+      <pre id="solved-solution" class="code"></pre>
+      <div class="modal-actions">
+        <button id="btn-stay" class="btn btn-small">Ficar e explorar <kbd>Esc</kbd></button>
+        <button id="btn-next" class="btn btn-gold">Próximo capítulo ></button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-chapters" class="modal hidden">
+    <div class="modal-box">
+      <h2>CAPÍTULOS</h2>
+      <ol id="chapter-list" class="chapter-list"></ol>
+      <div class="modal-actions">
+        <button id="btn-reset" class="btn btn-small btn-red">Apagar progresso</button>
+        <button id="btn-watch-prologue" class="btn btn-small">Ver prólogo</button>
+        <button id="btn-switch-case" class="btn btn-small">Trocar de caso <kbd>K</kbd></button>
+        <button id="btn-close-chapters" class="btn btn-small">Fechar <kbd>Esc</kbd></button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-help" class="modal hidden">
+    <div class="modal-box">
+      <h2>ATALHOS DE TECLADO</h2>
+      <div class="help-grid">
+        <div class="help-col">
+          <h3>Em qualquer lugar</h3>
+          <dl>
+            <dt><kbd>Ctrl</kbd>+<kbd>Enter</kbd></dt><dd>executar a consulta</dd>
+            <dt><kbd>Esc</kbd></dt><dd>fechar janela / sair do campo de texto</dd>
+          </dl>
+          <h3>No editor</h3>
+          <dl>
+            <dt><kbd>Alt</kbd>+<kbd>↑</kbd> <kbd>↓</kbd></dt><dd>consultas anteriores / seguintes</dd>
+            <dt><kbd>Tab</kbd></dt><dd>indentar 4 espaços</dd>
+          </dl>
+          <h3>No prólogo</h3>
+          <dl>
+            <dt><kbd>Enter</kbd> <kbd>Espaço</kbd> <kbd>→</kbd></dt><dd>avançar</dd>
+            <dt><kbd>Esc</kbd></dt><dd>pular</dd>
+          </dl>
+        </div>
+        <div class="help-col">
+          <h3>Fora do campo de texto</h3>
+          <dl>
+            <dt><kbd>E</kbd></dt><dd>ir para o editor</dd>
+            <dt><kbd>R</kbd></dt><dd>ir para a resposta</dd>
+            <dt><kbd>D</kbd></dt><dd>mostrar/esconder dica</dd>
+            <dt><kbd>G</kbd></dt><dd>abrir/fechar o grimório</dd>
+            <dt><kbd>X</kbd></dt><dd>levar exemplo para o editor</dd>
+            <dt><kbd>L</kbd></dt><dd>limpar o editor</dd>
+            <dt><kbd>C</kbd></dt><dd>menu de capítulos</dd>
+            <dt><kbd>K</kbd></dt><dd>arquivo de casos</dd>
+            <dt><kbd>N</kbd> / <kbd>P</kbd></dt><dd>próximo / anterior capítulo</dd>
+            <dt><kbd>M</kbd> / <kbd>S</kbd></dt><dd>liga/desliga música / efeitos</dd>
+            <dt><kbd>H</kbd> <kbd>?</kbd> <kbd>F1</kbd></dt><dd>esta ajuda</dd>
+          </dl>
+        </div>
+      </div>
+      <div class="modal-actions"><span></span><button id="btn-close-help" class="btn btn-small">Fechar <kbd>Esc</kbd></button></div>
+    </div>
+  </div>
+
+  <section id="end-screen" class="screen">
+    <canvas id="end-canvas" class="pixel-canvas" width="192" height="108"></canvas>
+    <div class="end-box">
+      <h1 id="end-title"></h1>
+      <div id="end-text" class="epilogue"></div>
+      <p id="end-summary" class="gold"></p>
+      <div class="modal-actions">
+        <button id="btn-end-back" class="btn btn-small">Voltar ao último capítulo</button>
+        <button id="btn-end-cases" class="btn btn-small">Arquivo de casos <kbd>K</kbd></button>
+        <button id="btn-end-next" class="btn btn-gold">Próximo caso > <kbd>Enter</kbd></button>
+      </div>
+    </div>
+  </section>
+
+  <script src="audio.js"></script>
+  <script src="scene.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
