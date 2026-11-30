@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; script-src 'self' 'unsafe-inline'">
+  <title>Os Arquivos de Pedra Negra</title>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+  <style>
+    :root { --bg: #06080b; --ink: #dcd3b8; --dim: #7b8a84; --green: #8fe3a5; --gold: #d4ad3f; --red: #d0554a; --border: #4a6b66; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font-family: 'VT323', Consolas, monospace; font-size: 22px; }
+    body { display: flex; align-items: center; justify-content: center; overflow: hidden; }
+    body::after { content: ''; position: fixed; inset: 0; pointer-events: none;
+      background: repeating-linear-gradient(to bottom, rgba(0,0,0,.18) 0 1px, transparent 1px 3px); box-shadow: inset 0 0 140px rgba(0,0,0,.8); }
+    .box { width: min(760px, 92vw); border: 4px solid var(--border); box-shadow: 0 0 0 4px #000, 10px 10px 0 4px rgba(0,0,0,.6); padding: 30px 34px; background: #0b1014; }
+    h1 { font-family: 'Press Start 2P', monospace; font-size: 18px; line-height: 1.7; margin: 0 0 4px; text-align: center; }
+    h1 span { color: var(--green); font-size: 26px; text-shadow: 3px 3px 0 #0b2b1c; }
+    .eye { display: block; margin: 0 auto 18px; image-rendering: pixelated; width: 96px; height: 48px; }
+    #log { min-height: 150px; margin-top: 18px; }
+    #log div { opacity: .55; }
+    #log div.cur { opacity: 1; }
+    #log div.ok::before { content: '✓ '; color: var(--green); }
+    #log div.cur::after { content: ''; animation: dots 1.2s steps(4) infinite; }
+    @keyframes dots { 0% { content: ''; } 25% { content: '.'; } 50% { content: '..'; } 75% { content: '...'; } }
+    .warn { color: var(--gold); }
+    .err { border: 2px solid var(--red); background: #1a0b0a; padding: 14px 16px; margin-top: 16px; color: #f0b3ac; }
+    .err b { color: var(--red); font-weight: normal; }
+    .err p { margin: 6px 0; }
+    .err code { color: var(--green); }
+    .err ul { margin: 6px 0; padding-left: 20px; color: var(--dim); font-size: 18px; }
+    .row { display: flex; gap: 10px; margin-top: 12px; flex-wrap: wrap; align-items: center; }
+    input { flex: 1; min-width: 220px; background: #000; color: var(--ink); border: 3px solid var(--border); font: inherit; padding: 4px 10px; }
+    button { font-family: 'Press Start 2P', monospace; font-size: 10px; background: #111b21; color: var(--gold); border: 3px solid var(--gold); padding: 10px 14px; cursor: pointer; box-shadow: 3px 3px 0 #000; }
+    button:hover { background: var(--gold); color: #000; }
+    a { color: var(--green); cursor: pointer; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <canvas class="eye" id="eye" width="24" height="12"></canvas>
+    <h1>OS ARQUIVOS DE<br><span>PEDRA NEGRA</span></h1>
+    <div id="log"></div>
+    <div id="error" class="err hidden"></div>
+  </div>
+
+  <script>
+    // olho em pixel art que pisca enquanto prepara
+    const cv = document.getElementById('eye'), g = cv.getContext('2d');
+    let t = 0;
+    setInterval(() => {
+      t += 0.15; g.clearRect(0, 0, 24, 12);
+      const open = Math.max(0.1, Math.abs(Math.sin(t * 0.5)) ** 0.4);
+      for (let y = -5; y <= 5; y++) {
+        const hy = y / (5 * open); if (Math.abs(hy) > 1) continue;
+        const w = Math.floor(11 * Math.sqrt(1 - hy * hy));
+        g.fillStyle = '#d9d29a'; g.fillRect(12 - w, 6 + y, w * 2, 1);
+      }
+      if (open > 0.4) { g.fillStyle = '#3d9c5c'; g.fillRect(9, 3, 6, 6); g.fillStyle = '#62d184'; g.fillRect(10, 4, 4, 4); g.fillStyle = '#050505'; g.fillRect(11, 3, 2, 6); }
+    }, 90);
+
+    const log = document.getElementById('log');
+    const errBox = document.getElementById('error');
+    let cur = null;
+    function line(text, cls) {
+      if (cur) { cur.classList.remove('cur'); cur.classList.add('ok'); }
+      cur = document.createElement('div'); cur.textContent = text; cur.className = cls || 'cur';
+      log.appendChild(cur);
+      while (log.children.length > 7) log.firstChild.remove();
+    }
+    const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const LINKS = {
+      sqlcmd: 'https://learn.microsoft.com/sql/tools/sqlcmd/sqlcmd-download-install',
+      express: 'https://www.microsoft.com/sql-server/sql-server-downloads',
+    };
+
+    function showError(s) {
+      if (cur) cur.className = '';
+      let html = `<p><b>${esc(s.text)}</b></p>`;
+      if (s.kind === 'nosqlcmd') {
+        html += `<p>Instale as <i>ferramentas de linha de comando do SQL Server</i> (sqlcmd) e clique em tentar de novo.</p>
+                 <p><a data-link="sqlcmd">Como instalar o sqlcmd (site da Microsoft)</a></p>`;
+      }
+      if (s.kind === 'noserver') {
+        html += `<p>O jogo precisa de um SQL Server instalado nesta máquina. O <i>SQL Server Express</i> e o <i>Developer</i> são gratuitos.</p>
+                 <p><a data-link="express">Baixar o SQL Server (site da Microsoft)</a></p>`;
+        if (s.tried && s.tried.length) html += '<p>Tentei:</p><ul>' + s.tried.map((t) => `<li><code>${esc(t.server)}</code>: ${esc(t.error || 'sem resposta')}</li>`).join('') + '</ul>';
+        html += `<p>Se o seu SQL Server tem outro nome, digite aqui:</p>
+                 <div class="row"><input id="srv" placeholder="ex.: MEUPC\\SQLEXPRESS"><button id="go">Conectar</button></div>`;
+      }
+      if (s.kind === 'noperm') {
+        html += `<p>Abra o jogo com um usuário administrador do SQL Server, ou peça para alguém com acesso rodar o jogo uma vez.</p>`;
+      }
+      html += `<div class="row"><button id="retry">Tentar de novo</button></div>`;
+      errBox.innerHTML = html;
+      errBox.classList.remove('hidden');
+      errBox.querySelectorAll('[data-link]').forEach((a) => (a.onclick = () => window.boot.open(LINKS[a.dataset.link])));
+      document.getElementById('retry').onclick = () => start();
+      const go = document.getElementById('go');
+      if (go) go.onclick = () => start({ server: document.getElementById('srv').value.trim() });
+    }
+
+    window.boot.onStatus((s) => {
+      if (s.step === 'error') return showError(s);
+      if (s.step === 'db' && s.etapa === 'conferindo') return; // não poluir o log
+      line(s.text);
+      if (s.warn) line('⚠ ' + s.warn, 'warn');
+      if (s.step === 'done') { cur.classList.remove('cur'); cur.classList.add('ok'); }
+    });
+
+    function start(opts) {
+      errBox.classList.add('hidden');
+      log.innerHTML = ''; cur = null;
+      window.boot.start(opts);
+    }
+    start();
+  </script>
+</body>
+</html>

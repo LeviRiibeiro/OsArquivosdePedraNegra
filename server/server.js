@@ -93,6 +93,17 @@ const server = http.createServer(async (req, res) => {
   }
 });
 
-server.listen(PORT, '127.0.0.1', () => {
-  console.log(`\n  Os Arquivos de Pedra Negra  ->  http://localhost:${PORT}\n`);
-});
+// Usado pelo app instalado (Electron): sobe numa porta livre e devolve qual foi.
+function start(port = 0) {
+  return new Promise((resolve, reject) => {
+    server.once('error', reject);
+    server.listen(port, '127.0.0.1', () => resolve(server.address().port));
+  });
+}
+
+module.exports = { start };
+
+// `npm start` (modo desenvolvimento, no navegador)
+if (require.main === module) {
+  start(PORT).then((p) => console.log(`\n  Os Arquivos de Pedra Negra  ->  http://localhost:${p}\n`));
+}

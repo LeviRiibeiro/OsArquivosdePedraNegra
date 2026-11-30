@@ -321,7 +321,7 @@ kbd {
 .case-card .progress div { height: 100%; background: var(--green); }
 .case-card .card-foot { display: flex; justify-content: space-between; align-items: center; font-size: 17px; color: var(--dim); }
 .case-card .stamp {
-  position: absolute; bottom: 58px; right: 16px; transform: rotate(-8deg); background: rgba(10,14,18,.9);
+  position: absolute; top: 9px; right: 78px; transform: rotate(-6deg); background: rgba(10,14,18,.95);
   font-family: var(--px); font-size: 10px; padding: 5px 8px; border: 3px solid currentColor; opacity: .85;
 }
 .stamp.solved { color: var(--green); }

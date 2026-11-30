@@ -3,7 +3,19 @@
 Mistérios de horror cósmico em pixel art para estudar **SQL Server**.
 São três casos ligados por uma mesma história, e cada um tem o próprio banco de dados. A dificuldade sobe de capítulo em capítulo e de caso em caso: você só avança se consultar os dados de verdade.
 
-## Como rodar
+## Versão instalável (Windows)
+
+`npm run dist` gera `dist/PedraNegra-Setup-<versão>.exe`. O app instalado:
+
+1. procura o `sqlcmd` e um SQL Server na máquina (instância padrão, `.\SQLEXPRESS` ou LocalDB). Se não achar, a própria tela explica o que instalar e aceita o nome de outra instância;
+2. cria os bancos que faltam e recria só os que mudaram numa versão nova (cada banco guarda o hash do script que o criou);
+3. abre o jogo numa janela própria (`F11` = tela cheia). O progresso fica salvo no app.
+
+**Pré-requisitos na máquina do jogador:** um SQL Server 2022 ou mais novo (o Express e o Developer são grátis) e o `sqlcmd`.
+
+Para desenvolver: `npm run app` abre o app sem empacotar. Com `$env:PEDRANEGRA_SMOKE = '<pasta>'`, o app tira prints, testa a API e fecha sozinho (autoteste).
+
+## Como rodar no navegador (desenvolvimento)
 
 Requisitos: SQL Server local (instância padrão), `sqlcmd` e Node.js.
 

@@ -1,11 +1,48 @@
 {
   "name": "arquivos-de-pedra-negra",
+  "productName": "Os Arquivos de Pedra Negra",
   "version": "2.0.0",
-  "description": "Jogo de mistério lovecraftiano para estudar SQL Server",
+  "description": "Mistérios de horror cósmico em pixel art para estudar SQL Server",
+  "author": "Levi Ribeiro",
+  "license": "GPL-3.0",
   "private": true,
+  "main": "electron/main.js",
   "scripts": {
+    "app": "electron .",
+    "dist": "node scripts/make-icon.js && electron-builder --win nsis",
     "setup": "node scripts/setup.js",
     "start": "node server/server.js",
     "check": "node scripts/check-answers.js"
+  },
+  "build": {
+    "appId": "com.leviribeiro.pedranegra",
+    "productName": "Os Arquivos de Pedra Negra",
+    "copyright": "GPL-3.0",
+    "files": [
+      "electron/**",
+      "server/**",
+      "public/**",
+      "database/**",
+      "build/icon.png",
+      "package.json"
+    ],
+    "directories": { "output": "dist", "buildResources": "build" },
+    "win": {
+      "target": [{ "target": "nsis", "arch": ["x64"] }],
+      "icon": "build/icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Os Arquivos de Pedra Negra",
+      "artifactName": "PedraNegra-Setup-${version}.exe"
+    }
+  },
+  "devDependencies": {
+    "electron": "^45.5.0",
+    "electron-builder": "^26.18.0"
   }
 }

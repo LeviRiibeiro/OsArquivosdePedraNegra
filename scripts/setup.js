@@ -1,28 +1,27 @@
-// Cria (ou recria do zero) os bancos de todos os casos.
-//   npm run setup        -> todos
-//   npm run setup -- 2   -> só o caso 2
-const { spawnSync } = require('child_process');
-const fs = require('fs');
-const path = require('path');
+// Cria (ou recria do zero) os bancos dos casos.
+//   npm run setup        -> recria todos
+//   npm run setup -- 2   -> recria só o caso 2
+// (O app instalado faz isso sozinho: cria o que falta e atualiza o que mudou.)
+const { ensureDatabases } = require('../server/databases');
+const { probe, config } = require('../server/sql');
 
-const server = process.env.SQL_SERVER || '.';
-const dir = path.join(__dirname, '..', 'database');
-const only = process.argv[2];
-const files = fs.readdirSync(dir)
-  .filter((f) => /^caso\d+\.sql$/.test(f))
-  .filter((f) => !only || f === `caso${only}.sql`)
-  .sort((a, b) => parseInt(a.slice(4)) - parseInt(b.slice(4)));
-
-if (!files.length) { console.error('Nenhum arquivo de caso encontrado.'); process.exit(1); }
-
-for (const f of files) {
-  process.stdout.write(`> ${f} ... `);
-  const r = spawnSync('sqlcmd', ['-S', server, '-E', '-C', '-b', '-f', '65001', '-i', path.join(dir, f)], { encoding: 'utf8' });
-  if (r.status !== 0) {
-    console.log('ERRO');
-    console.error(r.stdout, r.stderr);
+(async () => {
+  const p = await probe();
+  if (!p.ok) {
+    console.error(`Não consegui conectar em "${config.server}": ${p.error}`);
+    console.error('Use $env:SQL_SERVER para indicar outra instância, ex.: (localdb)\\MSSQLLocalDB');
     process.exit(1);
   }
-  console.log('ok');
-}
-console.log('Bancos prontos.');
+  console.log(`SQL Server ${p.major} (${p.edition}) em "${p.server}"`);
+  const only = process.argv[2] ? +process.argv[2] : null;
+  try {
+    await ensureDatabases({
+      force: true, only,
+      onProgress: ({ caso, banco, etapa }) => { if (etapa !== 'conferindo') console.log(`> Caso ${caso} (${banco}): ${etapa}`); },
+    });
+    console.log('Bancos prontos.');
+  } catch (e) {
+    console.error('ERRO: ' + e.message);
+    process.exit(1);
+  }
+})();
