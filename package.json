@@ -1,7 +1,7 @@
 {
   "name": "arquivos-de-pedra-negra",
   "productName": "Os Arquivos de Pedra Negra",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "Mistérios de horror cósmico em pixel art para estudar SQL Server",
   "author": "Levi Ribeiro",
   "license": "GPL-3.0",
@@ -9,7 +9,8 @@
   "main": "electron/main.js",
   "scripts": {
     "app": "electron .",
-    "dist": "node scripts/make-icon.js && electron-builder --win nsis",
+    "dist": "node scripts/make-icon.js && node scripts/fetch-prereqs.js && electron-builder --win nsis",
+    "prereqs": "node scripts/fetch-prereqs.js",
     "setup": "node scripts/setup.js",
     "start": "node server/server.js",
     "check": "node scripts/check-answers.js"
@@ -27,13 +28,16 @@
       "package.json"
     ],
     "directories": { "output": "dist", "buildResources": "build" },
+    "extraResources": [{ "from": "installer/prereqs", "to": "prereqs", "filter": ["*.msi"] }],
     "win": {
       "target": [{ "target": "nsis", "arch": ["x64"] }],
       "icon": "build/icon.png"
     },
     "nsis": {
       "oneClick": false,
-      "perMachine": false,
+      "perMachine": true,
+      "include": "installer/installer.nsh",
+      "license": "installer/license.txt",
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,

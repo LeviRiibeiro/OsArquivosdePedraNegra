@@ -1,0 +1,25 @@
+﻿OS ARQUIVOS DE PEDRA NEGRA
+Um jogo de mistério para estudar SQL Server.
+
+O JOGO
+Os Arquivos de Pedra Negra é software livre, distribuído sob a Licença Pública Geral GNU, versão 3 (GPL-3.0). O código-fonte está em:
+https://github.com/LeviRiibeiro/OsArquivosdePedraNegra
+
+COMPONENTES DA MICROSOFT
+Para funcionar, o jogo precisa de um SQL Server nesta máquina. Se algum destes componentes estiver faltando, o instalador vai instalá-lo:
+
+  • Microsoft SQL Server 2025 Express LocalDB
+  • Microsoft ODBC Driver 18 for SQL Server
+  • Microsoft Command Line Utilities for SQL Server (sqlcmd)
+
+Esses componentes são da Microsoft Corporation e são regidos pelos termos de licença da Microsoft, e não pela GPL. Ao continuar, você concorda com os termos de licença desses componentes:
+
+  • SQL Server Express LocalDB: https://learn.microsoft.com/sql/database-engine/configure-windows/sql-server-express-localdb
+  • ODBC Driver 18: https://learn.microsoft.com/sql/connect/odbc/download-odbc-driver-for-sql-server
+  • sqlcmd: https://learn.microsoft.com/sql/tools/sqlcmd/sqlcmd-download-install
+  • Termos de licença dos produtos Microsoft: https://www.microsoft.com/licensing/terms
+
+Componentes que já estiverem instalados são mantidos como estão. Desinstalar o jogo não remove esses componentes. Eles podem ser removidos pelo Painel de Controle, em "Programas e Recursos".
+
+O QUE O JOGO FAZ NO SEU SQL SERVER
+Na primeira vez que é aberto, o jogo cria três bancos de dados: PedraNegra, ValeCinzento e Arapua. As consultas que você digita no jogo rodam com um usuário que só tem permissão de leitura.

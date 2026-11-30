@@ -11,7 +11,15 @@ São três casos ligados por uma mesma história, e cada um tem o próprio banco
 2. cria os bancos que faltam e recria só os que mudaram numa versão nova (cada banco guarda o hash do script que o criou);
 3. abre o jogo numa janela própria (`F11` = tela cheia). O progresso fica salvo no app.
 
-**Pré-requisitos na máquina do jogador:** um SQL Server 2022 ou mais novo (o Express e o Developer são grátis) e o `sqlcmd`.
+**O instalador leva junto os componentes da Microsoft** (cerca de 76 MB, baixados e conferidos por `npm run prereqs`) e instala só o que estiver faltando:
+
+| Componente | Quando instala |
+|---|---|
+| ODBC Driver 18 for SQL Server | se não houver o driver 18 |
+| sqlcmd (Command Line Utilities) | se não houver sqlcmd |
+| SQL Server 2025 Express LocalDB | se a máquina não tiver nenhum SQL Server |
+
+O instalador mostra os termos de licença (o jogo é GPL-3, os componentes são da Microsoft), pede permissão de administrador uma vez e apaga os `.msi` no final. Como ele não tem assinatura digital, o Windows pode mostrar "o Windows protegeu o computador": basta clicar em *Mais informações → Executar assim mesmo*.
 
 Para desenvolver: `npm run app` abre o app sem empacotar. Com `$env:PEDRANEGRA_SMOKE = '<pasta>'`, o app tira prints, testa a API e fecha sozinho (autoteste).
 
